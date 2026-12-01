@@ -29,6 +29,8 @@ type QueryConfig struct {
 
 	// Filters
 	Filters []FilterConfig `json:"filters,omitempty" yaml:"filters,omitempty"`
+	// RawDimensionFilter is sent as the GA4 dimensionFilter as given, in place of Filters
+	RawDimensionFilter *api.FilterExpression `json:"raw_dimension_filter,omitempty" yaml:"raw_dimension_filter,omitempty"`
 
 	// Sorting
 	OrderBy []OrderByConfig `json:"order_by,omitempty" yaml:"order_by,omitempty"`
