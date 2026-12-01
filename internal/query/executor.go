@@ -269,6 +269,13 @@ func (e *Executor) configToRequest(config *QueryConfig) (*api.RunReportRequest, 
 		request.DimensionFilter = filterExpr
 	}
 
+	if config.RawDimensionFilter != nil {
+		if len(config.Filters) > 0 {
+			return nil, fmt.Errorf("use either filters or a raw dimension filter, not both")
+		}
+		request.DimensionFilter = config.RawDimensionFilter
+	}
+
 	// Convert order by
 	for _, orderBy := range config.OrderBy {
 		apiOrderBy := api.OrderBy{

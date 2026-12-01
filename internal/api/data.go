@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -341,7 +342,8 @@ func (c *DataClient) RunReport(ctx context.Context, request *RunReportRequest) (
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("GA4 Data API returned status %d: %s", resp.StatusCode, resp.Status)
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+		return nil, fmt.Errorf("GA4 Data API returned status %d: %s: %s", resp.StatusCode, resp.Status, body)
 	}
 
 	var reportResponse RunReportResponse

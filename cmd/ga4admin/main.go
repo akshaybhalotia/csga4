@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"strconv"
@@ -229,6 +231,7 @@ func init() {
 	queryRunSubCmd.Flags().String("end-date", "yesterday", "End date (YYYY-MM-DD or relative)")
 	queryRunSubCmd.Flags().Int64("limit", 10000, "Maximum rows to return")
 	queryRunSubCmd.Flags().StringSlice("filters", []string{}, "Filters in format 'field:type:operation:value'")
+	queryRunSubCmd.Flags().String("dimension-filter-file", "", "JSON file holding a GA4 dimensionFilter (FilterExpression), sent as given")
 	queryRunSubCmd.Flags().String("order-by", "", "Order by field (prefix with - for descending)")
 	queryRunSubCmd.Flags().String("name", "", "Save query with this name")
 	queryRunSubCmd.Flags().Bool("no-cache", false, "Skip cache and force fresh query")
@@ -1329,6 +1332,22 @@ func queryRunCmd(cmd *cobra.Command, args []string) {
 			os.Exit(1)
 		}
 		config.Filters = filters
+	}
+
+	if filterFile, _ := cmd.Flags().GetString("dimension-filter-file"); filterFile != "" {
+		raw, err := os.ReadFile(filterFile)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: Failed to read dimension filter file: %v\n", err)
+			os.Exit(1)
+		}
+		var expr api.FilterExpression
+		decoder := json.NewDecoder(bytes.NewReader(raw))
+		decoder.DisallowUnknownFields()
+		if err := decoder.Decode(&expr); err != nil {
+			fmt.Fprintf(os.Stderr, "Error: Invalid dimension filter JSON: %v\n", err)
+			os.Exit(1)
+		}
+		config.RawDimensionFilter = &expr
 	}
 
 	// Parse order by if provided
